@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anivix Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #f0f0f5;
+    --text-secondary: #888899;
+    --text-muted: #44445a;
+    --accent: #7c6cfa;
+    --up: #3ddc84;
+    --up-dim: rgba(61,220,132,0.12);
+    --down: #ff5c5c;
+    --down-dim: rgba(255,92,92,0.12);
+    --checking: #f0a500;
+    --checking-dim: rgba(240,165,0,0.12);
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  html { background: var(--bg); color: var(--text-primary); font-family: var(--sans); min-height: 100vh; }
+  body { max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+  header { margin-bottom: 3.5rem; }
+
+  .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 0.4rem; }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 18px; height: 18px; fill: #fff; }
+
+  h1 { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+  .tagline { font-size: 0.8rem; color: var(--text-muted); font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.25rem; }
+
+  .overall-banner {
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.85rem;
+    transition: all 0.4s ease;
+  }
+  .overall-banner.up { background: var(--up-dim); border-color: rgba(61,220,132,0.25); }
+  .overall-banner.down { background: var(--down-dim); border-color: rgba(255,92,92,0.25); }
+  .overall-banner.checking { background: var(--checking-dim); border-color: rgba(240,165,0,0.25); }
+  .overall-banner .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .overall-banner.up .dot { background: var(--up); box-shadow: 0 0 0 3px var(--up-dim); animation: pulse-up 2s infinite; }
+  .overall-banner.down .dot { background: var(--down); }
+  .overall-banner.checking .dot { background: var(--checking); animation: spin-dot 1s linear infinite; }
+  .overall-banner .label { color: var(--text-primary); font-weight: 500; }
+  .overall-banner .sublabel { color: var(--text-secondary); margin-left: auto; font-size: 0.78rem; font-family: var(--mono); }
+
+  @keyframes pulse-up {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(61,220,132,0); }
+  }
+  @keyframes spin-dot {
+    0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; }
+  }
+
+  section { margin-bottom: 2rem; }
+  .section-label {
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    padding-left: 0.1rem;
+  }
+
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.3s;
+  }
+  .service-card:hover { border-color: var(--border-strong); }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    min-width: 80px;
+    justify-content: center;
+    transition: all 0.4s;
+  }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .status-pill.up { background: var(--up-dim); color: var(--up); }
+  .status-pill.up .pill-dot { background: var(--up); }
+  .status-pill.down { background: var(--down-dim); color: var(--down); }
+  .status-pill.down .pill-dot { background: var(--down); }
+  .status-pill.checking { background: var(--checking-dim); color: var(--checking); }
+  .status-pill.checking .pill-dot { background: var(--checking); animation: spin-dot 1s linear infinite; }
+
+  .service-info { flex: 1; min-width: 0; }
+  .service-name { font-size: 0.92rem; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+  .service-url { font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .service-latency {
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    min-width: 52px;
+    text-align: right;
+  }
+
+  .uptime-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .uptime-bar {
+    width: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    transition: background 0.3s, height 0.3s;
+  }
+  .uptime-bar.ok { background: rgba(61,220,132,0.45); }
+  .uptime-bar.err { background: rgba(255,92,92,0.5); }
+
+  .last-check {
+    margin-top: 2.5rem;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .last-check span { color: var(--text-secondary); }
+
+  .refresh-btn {
+    background: none;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: block;
+    margin: 0.75rem auto 0;
+    transition: border-color 0.2s, color 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  @media (max-width: 480px) {
+    .uptime-bars { display: none; }
+    .service-latency { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 19h20L12 2zm0 4l7 13H5l7-13z"/>
+      </svg>
+    </div>
+    <h1>anivix status</h1>
+  </div>
+  <div class="tagline">system health monitor</div>
+
+  <div class="overall-banner checking" id="overall-banner">
+    <div class="dot"></div>
+    <span class="label" id="overall-label">Checking systems…</span>
+    <span class="sublabel" id="overall-time"></span>
+  </div>
+</header>
+
+<section>
+  <div class="section-label">Services</div>
+
+  <div class="service-card" id="card-anivix">
+    <div class="status-pill checking" id="pill-anivix">
+      <div class="pill-dot"></div>
+      <span>—</span>
+    </div>
+    <div class="service-info">
+      <div class="service-name">Anivix</div>
+      <div class="service-url">anivix.cc</div>
+    </div>
+    <div class="uptime-bars" id="bars-anivix"></div>
+    <div class="service-latency" id="lat-anivix">—</div>
+  </div>
+
+  <div class="service-card" id="card-movix">
+    <div class="status-pill checking" id="pill-movix">
+      <div class="pill-dot"></div>
+      <span>—</span>
+    </div>
+    <div class="service-info">
+      <div class="service-name">Movix</div>
+      <div class="service-url">hdmovix.cc</div>
+    </div>
+    <div class="uptime-bars" id="bars-movix"></div>
+    <div class="service-latency" id="lat-movix">—</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<div class="last-check">
+  last checked: <span id="last-check-time">—</span>
+</div>
+<button class="refresh-btn" onclick="checkAll()">↻ refresh</button>
+
+<script>
+const SERVICES = [
+  { id: 'anivix', name: 'Anivix', url: 'https://anivix.cc' },
+  { id: 'movix',  name: 'Movix',  url: 'https://hdmovix.cc' }
+];
+
+const history = {};
+SERVICES.forEach(s => { history[s.id] = []; });
+
+function renderBars(id) {
+  const bars = document.getElementById('bars-' + id);
+  if (!bars) return;
+  bars.innerHTML = '';
+  const h = history[id];
+  const slots = 20;
+  for (let i = 0; i < slots; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'uptime-bar';
+    const entry = h[i];
+    if (entry === undefined) {
+      bar.style.height = '8px';
+    } else if (entry.ok) {
+      bar.classList.add('ok');
+      const h_px = Math.max(8, Math.min(28, Math.round(28 - (entry.latency / 2000) * 20)));
+      bar.style.height = h_px + 'px';
+    } else {
+      bar.classList.add('err');
+      bar.style.height = '14px';
+    }
+    bars.appendChild(bar);
+  }
+}
+
+function setPill(id, state, label) {
+  const pill = document.getElementById('pill-' + id);
+  pill.className = 'status-pill ' + state;
+  pill.innerHTML = '<div class="pill-dot"></div><span>' + label + '</span>';
+}
+
+function setLatency(id, ms) {
+  const el = document.getElementById('lat-' + id);
+  if (ms === null) { el.textContent = 'error'; return; }
+  el.textContent = ms + 'ms';
+}
+
+async function checkService(s) {
+  setPill(s.id, 'checking', '…');
+  const start = Date.now();
+  try {
+    const res = await fetch(s.url, {
+      method: 'HEAD',
+      mode: 'no-cors',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
+    });
+    const latency = Date.now() - start;
+    history[s.id].unshift({ ok: true, latency });
+    if (history[s.id].length > 20) history[s.id].pop();
+    setPill(s.id, 'up', 'up');
+    setLatency(s.id, latency);
+    renderBars(s.id);
+    return true;
+  } catch (e) {
+    const latency = Date.now() - start;
+    history[s.id].unshift({ ok: false, latency });
+    if (history[s.id].length > 20) history[s.id].pop();
+    setPill(s.id, 'down', 'down');
+    setLatency(s.id, null);
+    renderBars(s.id);
+    return false;
+  }
+}
+
+function updateOverall(results) {
+  const banner = document.getElementById('overall-banner');
+  const label = document.getElementById('overall-label');
+  const time = document.getElementById('overall-time');
+  const allUp = results.every(r => r === true);
+  const anyDown = results.some(r => r === false);
+  banner.className = 'overall-banner ' + (allUp ? 'up' : anyDown ? 'down' : 'checking');
+  label.textContent = allUp ? 'All systems operational' : 'Some systems degraded';
+  const now = new Date();
+  time.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('last-check-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+async function checkAll() {
+  const results = await Promise.all(SERVICES.map(s => checkService(s)));
+  updateOverall(results);
+}
+
+checkAll();
+setInterval(checkAll, 60000);
+</script>
+
+</body>
+</html>
